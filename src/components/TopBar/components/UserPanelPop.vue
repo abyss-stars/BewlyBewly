@@ -10,6 +10,7 @@ import DOMPurify from 'dompurify'
 import { useI18n } from 'vue-i18n'
 import { settings } from '~/logic'
 import api from '~/utils/api'
+import { revokeAccessKey } from '~/utils/authProvider'
 import { numFormatter } from '~/utils/dataFormatter'
 import { LV0_ICON, LV1_ICON, LV2_ICON, LV3_ICON, LV4_ICON, LV5_ICON, LV6_ICON, LV6_LIGHTNING_ICON } from '~/utils/lvIcons'
 
@@ -90,6 +91,7 @@ onMounted(() => {
 
 /** 登出：撤销授权并调用 B 站登出接口 */
 async function logout() {
+  revokeAccessKey()
   api.auth.logout({
     biliCSRF: getCSRF(),
   }).then(() => {

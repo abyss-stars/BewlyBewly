@@ -3,6 +3,7 @@
 import type { UserConfig } from 'vite'
 
 import { dirname, relative } from 'node:path'
+import process from 'node:process'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import replace from '@rollup/plugin-replace'
 import Vue from '@vitejs/plugin-vue'
@@ -103,7 +104,8 @@ export default defineConfig(({ command }) => ({
   plugins: [
     ...sharedConfig.plugins!,
 
-    MV3Hmr(),
+    // Vitest also starts a Vite server. Keep test modules out of the extension.
+    !process.env.VITEST && MV3Hmr(),
   ],
   test: {
     globals: true,

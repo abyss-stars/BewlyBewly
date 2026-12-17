@@ -46,8 +46,8 @@ import { updateInterval } from './notify'
 const { activatedPage, scrollbarRef, reachTop } = useBewlyApp()
 const { isDark } = useDark()
 
-const mid = getUserID() || ''
 const userInfo = reactive<UserInfo | NonNullable<unknown>>({}) as UnwrapNestedRefs<UserInfo>
+const mid = computed(() => String(userInfo.mid || getUserID()))
 
 const hideTopBar = ref<boolean>(false)
 const headerTarget = ref(null)
@@ -420,6 +420,9 @@ const unReadMessageCount = ref<number>(0)
 
 /** 获取未读消息计数，排除 up 主投稿和回复点赞 */
 async function getUnreadMessageCount() {
+  if (!isLogin.value)
+    return
+
   let result = 0
 
   try {
@@ -465,6 +468,9 @@ const newMomentsCount = ref<number>(0)
 
 /** 获取动态更新计数 */
 async function getTopBarNewMomentsCount() {
+  if (!isLogin.value)
+    return
+
   let result = 0
   try {
     const res = await api.moment.getTopBarNewMomentsCount()
@@ -486,6 +492,7 @@ onKeyStroke('/', () => {
 
 /** 切换顶栏可见性并广播事件 */
 function toggleTopBarVisible(visible: boolean) {
+  hideTopBar.value = !visible
   emitter.emit(TOP_BAR_VISIBILITY_CHANGE, visible)
 }
 
@@ -693,7 +700,7 @@ defineExpose({
                 >
                   <ALink
                     :class="{ 'white-icon': forceWhiteIcon }"
-                    :href="`https://space.bilibili.com/${mid}/favlist`"
+                    :href="mid ? `https://space.bilibili.com/${mid}/favlist` : 'https://space.bilibili.com/'"
                     :title="$t('topbar.favorites')"
                     type="topBar"
                   >
@@ -703,8 +710,10 @@ defineExpose({
                   <Transition name="slide-in">
                     <KeepAlive>
                       <FavoritesPop
-                        v-if="popupVisible.favorites"
+                        v-if="popupVisible.favorites && mid"
+                        :key="mid"
                         ref="favoritesTransformer"
+                        :mid="mid"
                         class="bew-popover"
                         @click.stop="() => {}"
                       />

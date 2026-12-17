@@ -14,35 +14,36 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const counts = reactive([0, 0, 0, 0, 0])
 const list = computed((): { name: string, url: string, unreadCount: number, icon: string }[] => [
   {
     name: t('topbar.noti_dropdown.replys'),
     url: 'https://message.bilibili.com/#/reply',
-    unreadCount: 0,
+    unreadCount: counts[0],
     icon: 'i-solar:reply-2-bold-duotone',
   },
   {
     name: t('topbar.noti_dropdown.mentions'),
     url: 'https://message.bilibili.com/#/at',
-    unreadCount: 0,
+    unreadCount: counts[1],
     icon: 'i-solar:mention-circle-bold-duotone',
   },
   {
     name: t('topbar.noti_dropdown.likes'),
     url: 'https://message.bilibili.com/#/love',
-    unreadCount: 0,
+    unreadCount: counts[2],
     icon: 'i-solar:like-bold-duotone',
   },
   {
     name: t('topbar.noti_dropdown.messages'),
     url: 'https://message.bilibili.com/#/system',
-    unreadCount: 0,
+    unreadCount: counts[3],
     icon: 'i-solar:chat-line-bold-duotone',
   },
   {
     name: t('topbar.noti_dropdown.chats'),
     url: 'https://message.bilibili.com/#/whisper',
-    unreadCount: 0,
+    unreadCount: counts[4],
     icon: 'i-solar:chat-round-bold-duotone',
   },
 ])
@@ -53,29 +54,29 @@ onMounted(() => {
 
 /** 获取各通知类型的未读计数并更新列表 */
 function getUnreadMessageCount() {
-  api.notification.getUnreadMessageCount().then((res) => {
+  api.notification.getUnreadMsg().then((res) => {
     if (res.code === 0) {
       const resData = res.data
 
-      list.value[0].unreadCount = resData.recv_reply
-      list.value[1].unreadCount = resData.at
-      list.value[2].unreadCount = resData.recv_like
-      list.value[3].unreadCount = resData.sys_msg
+      counts[0] = resData.recv_reply
+      counts[1] = resData.at
+      counts[2] = resData.recv_like
+      counts[3] = resData.sys_msg
     }
   }).catch(() => {
-    list.value[0].unreadCount = 0
-    list.value[1].unreadCount = 0
-    list.value[2].unreadCount = 0
-    list.value[3].unreadCount = 0
+    counts[0] = 0
+    counts[1] = 0
+    counts[2] = 0
+    counts[3] = 0
   })
 
   api.notification.getUnreadDm().then((res) => {
     if (res.code === 0) {
       const resData = res.data
-      list.value[4].unreadCount = resData.follow_unread
+      counts[4] = resData.follow_unread
     }
   }).catch(() => {
-    list.value[4].unreadCount = 0
+    counts[4] = 0
   })
 }
 

@@ -138,6 +138,7 @@ export function setupNecessarySettingsWatchers() {
 
   /** 监听毛玻璃效果禁用设置 */
   watch(
+    () => settings.value.disableFrostedGlass,
     () => {
       const bewlyElement = document.querySelector('#bewly') as HTMLElement
       if (settings.value.disableFrostedGlass) {
@@ -160,6 +161,7 @@ export function setupNecessarySettingsWatchers() {
 
   /** 监听毛玻璃模糊减弱设置 */
   watch(
+    () => settings.value.reduceFrostedGlassBlur,
     () => {
       const bewlyElement = document.querySelector('#bewly') as HTMLElement
       if (settings.value.reduceFrostedGlassBlur) {
@@ -224,6 +226,7 @@ export function setupNecessarySettingsWatchers() {
 
   /** 监听主题色设置，修改页面和 Bewly 元素的 CSS --bew-theme-color 变量 */
   watch(
+    () => settings.value.themeColor,
     () => {
       const bewlyElement = document.querySelector('#bewly') as HTMLElement
       if (bewlyElement) {
@@ -268,6 +271,7 @@ export function setupNecessarySettingsWatchers() {
 
   /** 监听 accessKey 变化，未登录时自动清空 accessKey */
   watch(
+    () => accessKey.value,
     () => {
       // Clear accessKey if not logged in
       if (!getUserID())
@@ -278,6 +282,7 @@ export function setupNecessarySettingsWatchers() {
 
   /** 监听 showTopBar 设置，与 useOriginalBilibiliTopBar 互斥同步 */
   watch(
+    () => settings.value.showTopBar,
     (newVal) => {
       if (newVal)
         settings.value.useOriginalBilibiliTopBar = false
@@ -288,6 +293,7 @@ export function setupNecessarySettingsWatchers() {
 
   /** 监听 useOriginalBilibiliTopBar 设置，控制顶部栏的显示/隐藏 */
   watch(
+    () => settings.value.useOriginalBilibiliTopBar,
     (newVal) => {
       if (newVal)
         settings.value.showTopBar = false
@@ -299,6 +305,7 @@ export function setupNecessarySettingsWatchers() {
 
   /** 监听其他页面样式适配设置，在根元素上添加/移除 bewy-design 类 */
   watch(
+    () => settings.value.adaptToOtherPageStyles,
     () => {
       if (settings.value.adaptToOtherPageStyles)
         document.documentElement.classList.add('bewly-design')

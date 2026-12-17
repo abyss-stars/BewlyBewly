@@ -12,7 +12,9 @@ import Loading from '~/components/Loading.vue'
 import api from '~/utils/api'
 import { calcCurrentTime } from '~/utils/dataFormatter'
 
-import { getUserID, removeHttpFromUrl, scrollToTop } from '~/utils/main'
+import { removeHttpFromUrl, scrollToTop } from '~/utils/main'
+
+const props = defineProps<{ mid: string }>()
 
 const favoriteCategories = reactive<Array<FavoriteCategory>>([])
 const favoriteResources = reactive<Array<FavoriteResource>>([])
@@ -27,7 +29,7 @@ const noMoreContent = ref<boolean>(false)
 const favoriteVideosWrap = ref<HTMLElement>() as Ref<HTMLElement>
 
 const viewAllUrl = computed((): string => {
-  return `//space.bilibili.com/${getUserID()}/favlist?fid=${
+  return `//space.bilibili.com/${props.mid}/favlist?fid=${
     activatedMediaId.value
   }&ftype=create`
 })
@@ -54,8 +56,25 @@ onMounted(() => {
 
 /** 初始化收藏数据：获取收藏夹列表并加载第一个收藏夹内容 */
 async function initData() {
-  activatedMediaId.value = favoriteCategories[0].id
-  activatedFavoriteTitle.value = favoriteCategories[0].title
+  if (isLoading.value)
+    return
+
+  isLoading.value = true
+  try {
+    const { code, data } = await api.favorite.getFavoriteCategories({ up_mid: props.mid })
+    if (code !== 0 || !data?.list?.length)
+      return
+
+    favoriteCategories.push(...data.list)
+    changeCategory(favoriteCategories[0])
+  }
+  catch (error) {
+    console.error('Failed to load favorite folders', error)
+    return
+  }
+  finally {
+    isLoading.value = false
+  }
 
   if (favoriteVideosWrap.value) {
     favoriteVideosWrap.value.addEventListener('scroll', () => {
@@ -108,6 +127,11 @@ function getFavoriteResources() {
 
 /** 刷新收藏夹资源列表（外部可调用） */
 function refreshFavoriteResources() {
+  if (!activatedMediaId.value) {
+    initData()
+    return
+  }
+
   favoriteResources.length = 0
   currentPageNum.value = 1
   getFavoriteResources()
@@ -152,7 +176,7 @@ defineExpose({
         {{ activatedFavoriteTitle }}
       </h3>
 
-      <div flex="~ gap-4">
+      <div v-if="activatedMediaId" flex="~ gap-4">
         <ALink
           :href="playAllUrl"
           type="topBar"
